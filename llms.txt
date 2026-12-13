@@ -1,0 +1,22 @@
+# Tesh Technology
+
+> Tesh Technology is a software studio that builds its own products and builds websites, custom software and AI automation for clients. Slogan: Build Beyond.
+
+## Products
+- NeuroAssist: real-time captions in the browser (live)
+- BlockSAT: block-stacking SAT practice game (in development, blocksat.app)
+- GreenerPick: eco-friendly tech matcher (in development)
+- Cadenzra: coming soon
+
+## Pricing
+- Defined-Scope projects: from $500
+- Continuous Engagement: from $2,500 per month
+- Automation Assessment: from $1,500, credited toward a later build
+
+## Pages
+- https://teshtechnology.com/services.html
+- https://teshtechnology.com/products.html
+- https://teshtechnology.com/pricing.html
+- https://teshtechnology.com/guides.html
+- https://teshtechnology.com/log.html
+- https://teshtechnology.com/contact.html
