@@ -124,13 +124,12 @@
   /* ---------- card / section entrances ---------- */
   if (!reduce) {
     gsap.utils.toArray('.card, .plan, .why__grid li, .pw, .feat, .case, .step, .svc__copy, .prod__head').forEach((el, i) => {
-      gsap.from(el, { y: 90, opacity: 0, rotate: i % 2 ? 2 : -2, duration: 1.1, ease: 'power4.out',
+      gsap.fromTo(el, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, ease: 'power4.out', clearProps: 'transform,opacity',
         scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
     });
     $('.acc') && gsap.from('.acc details', { y: 40, opacity: 0, stagger: .08, duration: .9, ease: 'power3.out',
       scrollTrigger: { trigger: '.acc', start: 'top 85%', once: true } });
-    gsap.from('.foot__btn', { scale: 0, rotate: -90, duration: 1.1, ease: 'back.out(1.8)',
-      scrollTrigger: { trigger: '.foot__btn', start: 'top 95%', once: true } });
+    gsap.from('.foot__word', { yPercent: 35, opacity: 0, duration: 1.4, ease: 'power4.out', scrollTrigger: { trigger: '.foot__word', start: 'top 98%', once: true } });
     // parallax on big floating things
     $('.badge') && gsap.to('.badge', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '.intro', scrub: 1 } });
   }
@@ -200,7 +199,7 @@
 
   /* ---------- 3D tilt with glare on cards ---------- */
   if (!reduce && matchMedia('(hover:hover)').matches) {
-    $$('.card, .plan, .why__grid li, .pw, .shot, .feat, .tilt3d').forEach(el => {
+    $$('.plan, .why__grid li, .pw, .shot, .feat, .tilt3d').forEach(el => {
       el.classList.add('tilt');
       const base = gsap.getProperty(el, 'rotation') || 0;
       el.addEventListener('pointermove', e => {
@@ -274,11 +273,24 @@
         .to('.kh__title', { yPercent: -14, ease: 'none', duration: 1 }, 0)
         .to('.kh__foot', { opacity: 0, y: 30, duration: .3 }, 0)
         .to('.kh__badge', { rotate: -28, scale: 1.12, yPercent: -10, ease: 'power1.in', duration: 1 }, 0)
-        .to('.kh__badge', { opacity: 0, yPercent: -40, duration: .25 }, .75);
+        .to('.kh__badge', { opacity: 0, yPercent: -40, duration: .2 }, .5);
       // studio
       gsap.from('.ks__h .mi', { yPercent: 115, rotate: 3, duration: 1.1, ease: 'power4.out', stagger: .12, scrollTrigger: { trigger: '.ks', start: 'top 62%', once: true } });
       gsap.from('.ks__row > *', { y: 50, opacity: 0, duration: .9, ease: 'power3.out', stagger: .12, scrollTrigger: { trigger: '.ks__row', start: 'top 90%', once: true } });
-      gsap.from('.ks__badge', { scale: .5, rotate: -50, opacity: 0, duration: 1.3, ease: 'back.out(1.5)', scrollTrigger: { trigger: '.ks__badge', start: 'top 85%', once: true } });
+      gsap.fromTo('.ks__stack li', { y: 140, opacity: 0, rotate: 0 }, { y: 0, opacity: 1, rotate: i => 0, duration: 1.1, ease: 'power4.out', stagger: .14, clearProps: 'transform', scrollTrigger: { trigger: '.ks__stack', start: 'top 88%', once: true } });
+
+      // bold outline marquee: rows slide opposite ways as you scroll
+      $$('.kout__row').forEach((r, i) => gsap.fromTo(r, { xPercent: i ? -22 : 0 }, { xPercent: i ? 0 : -22, ease: 'none', scrollTrigger: { trigger: '.kout', start: 'top bottom', end: 'bottom top', scrub: .6 } }));
+      // beyond the screen: staggered parallax photos
+      gsap.from('.kbs__grid figure', { clipPath: 'inset(100% 0 0 0)', duration: 1.3, ease: 'power4.out', stagger: .16, scrollTrigger: { trigger: '.kbs__grid', start: 'top 80%', once: true } });
+      $$('.kbs__grid img').forEach((im, i) => gsap.fromTo(im, { yPercent: -9, scale: 1.18 }, { yPercent: 9, ease: 'none', scrollTrigger: { trigger: im, start: 'top bottom', end: 'bottom top', scrub: true } }));
+      // stats count up
+      $$('.kd__stats b').forEach(el => { const t = el.textContent, m = t.match(/\d+/); if (!m) return; const n = +m[0], pre = t.slice(0, m.index), suf = t.slice(m.index + m[0].length), o = { v: 0 };
+        gsap.to(o, { v: n, duration: 1.6, ease: 'power3.out', onUpdate: () => { el.textContent = pre + Math.round(o.v) + suf; }, scrollTrigger: { trigger: el, start: 'top 90%', once: true } }); });
+      // beyond-standard cards slide in from alternating sides
+      $$('.kbx__list li').forEach((li, i) => gsap.from(li, { x: i % 2 ? 80 : -80, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: li, start: 'top 88%', once: true } }));
+      // product tiles + decision cards: magnetic tilt
+      $$('.kd__card, .kp__tile').forEach(c => { c.addEventListener('mousemove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; gsap.to(c, { rotateY: x * 8, rotateX: -y * 8, transformPerspective: 900, duration: .6, ease: 'power3.out' }); }); c.addEventListener('mouseleave', () => gsap.to(c, { rotateX: 0, rotateY: 0, duration: .9, ease: 'elastic.out(1,.6)' })); });
       // product tiles rise in a stagger, mock-ups drift inside their tiles
       $$('.kp__tile').forEach((t, i) => {
         gsap.from(t, { y: 130, scale: .92, opacity: 0, duration: 1.1, ease: 'power4.out', scrollTrigger: { trigger: t, start: 'top 92%', once: true }, clearProps: 'transform,opacity' });
@@ -318,6 +330,46 @@
       kqp.forEach(p => gsap.to(p, { scale: 1, opacity: 1, ease: 'power3.out', duration: 1, scrollTrigger: { trigger: p, start: 'top 80%', once: true } }));
     }
     // horizontal work gallery
+    /* ===== scroll-controlled film ===== */
+    const kv = $('.kv'); if (kv) {
+      const cv = $('.kv__cv', kv), ctx = cv.getContext('2d'), N = 240, imgs = new Array(N);
+      const chaps = $$('.kv__chap', kv), dots = $$('.kv__dots li', kv), cnt = $('#kvn', kv);
+      const T = [0, .15, .35, .55, .75, .9]; let cur = -1, shown = -1, target = 0, run = false, outT = null;
+      const ok = i => imgs[i] && imgs[i].complete && imgs[i].naturalWidth;
+      const pick = i => { while (i > 0 && !ok(i)) i--; return ok(i) ? i : -1; };
+      const put = (im, a) => { const cw = cv.width, ch = cv.height, portrait = ch > cw * 1.1; const wide = !portrait && cw / ch > 1.4, s = (portrait ? cw * 2.05 / im.naturalWidth : Math.max(cw / im.naturalWidth, ch / im.naturalHeight)) * (wide ? 1.3 : 1), w = im.naturalWidth * s, h = im.naturalHeight * s; ctx.globalAlpha = a; ctx.drawImage(im, wide ? 0 : (cw - w) / 2, portrait ? ch * .1 : (ch - h) / 2, w, h); };
+      const draw = () => {
+        const i = pick(Math.floor(shown)); if (i < 0) return;
+        const f = shown - Math.floor(shown), j = Math.min(N - 1, Math.floor(shown) + 1);
+        put(imgs[i], 1); if (f > .02 && ok(j) && j !== i) put(imgs[j], f); ctx.globalAlpha = 1;
+        kv.classList.add('ready');
+      };
+      const tick = () => { const d = target - shown; if (Math.abs(d) < .02) { shown = target; run = false; draw(); return; } shown += d * .16; draw(); requestAnimationFrame(tick); };
+      const go = () => { if (!run) { run = true; requestAnimationFrame(tick); } };
+      const sizeC = () => { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); draw(); };
+      const order = [0]; for (let i = 24; i < N; i += 24) order.push(i); for (let i = 0; i < N; i++) if (!order.includes(i)) order.push(i);
+      order.forEach(i => { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (shown < 0) shown = 0; draw(); }; im.src = 'img/seq/s' + String(i).padStart(3, '0') + '.webp'; imgs[i] = im; });
+      const setChap = i => {
+        if (i === cur) return; const prev = chaps[cur];
+        if (prev) { prev.classList.remove('on'); prev.classList.add('out'); clearTimeout(outT); outT = setTimeout(() => chaps.forEach(c => c.classList.remove('out')), 750); }
+        cur = i; chaps[i].classList.remove('out'); chaps[i].classList.add('on');
+        dots.forEach((d, k) => d.classList.toggle('on', k === i)); if (cnt) cnt.textContent = String(i + 1).padStart(2, '0');
+      };
+      shown = 0; sizeC(); addEventListener('resize', sizeC);
+      if (reduce) { kv.classList.add('kv--static'); shown = target = 110; draw(); setChap(0); }
+      else {
+        setChap(0);
+        ScrollTrigger.create({ trigger: kv, start: 'top top', end: 'bottom bottom', onUpdate: self => {
+          const p = self.progress, pr = Math.min(1, Math.max(0, (p - .03) / .92)); target = pr * (N - 1); go();
+          let k = 0; T.forEach((t, j) => { if (p >= t) k = j; }); setChap(k);
+          kv.classList.toggle('is-moved', p > .01);
+        } });
+        dots.forEach((d, k) => $('button', d).addEventListener('click', () => {
+          const y = kv.offsetTop + (T[k] + .02) * (kv.offsetHeight - innerHeight);
+          lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo({ top: y, behavior: 'smooth' });
+        }));
+      }
+    }
     const kw = $('.kw'); if (kw) {
       const track = $('.kw__track', kw), cards = $$('.kw__card:not(.kw__all)', kw), num = $('#kwn');
       let dist = 0;
@@ -370,3 +422,8 @@
   }
   box.addEventListener('input',calc); calc();
 })();
+
+/* walking cat: scroll progress */
+(() => { const w = document.querySelector('.walk'); if (!w) return;
+  const f = () => { const h = document.documentElement.scrollHeight - innerHeight; w.style.setProperty('--p', h > 0 ? Math.min(1, Math.max(0, scrollY / h)) : 0); };
+  addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); f(); })();
