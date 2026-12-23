@@ -6,7 +6,7 @@
 - NeuroAssist: real-time captions in the browser (live)
 - BlockSAT: block-stacking SAT practice game (in development, blocksat.app)
 - GreenerPick: eco-friendly tech matcher (in development)
-- Cadenzra: coming soon
+- Cadenzra: in development, a free social-content assistant
 
 ## Pricing
 - Defined-Scope projects: from $500

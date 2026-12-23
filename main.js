@@ -3,6 +3,7 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize: true });
   const yr = document.getElementById('yr'); if (yr) yr.textContent = new Date().getFullYear();
   const HOME = document.body.dataset.page === 'index';
   const ptEl = $('.pt');
@@ -236,14 +237,14 @@
   const bud = $('#budget'); bud && bud.addEventListener('input', () => { $('#budget-out').textContent = '$' + (+bud.value).toLocaleString('en-US') + (+bud.value >= +bud.max ? '+' : ''); });
   const q = new URLSearchParams(location.search).get('service');
   if (q) { const map = { web: 'Web', software: 'Custom', ai: 'AI', product: 'Product' }; $$('#svc-pills input').forEach(i => { if (i.value.startsWith(map[q] || '~')) i.checked = true; }); }
-  const CONTACT_EMAIL = ''; /* set to the inbox that should receive messages, e.g. 'hello@teshtechnology.com' */
+  const CONTACT_EMAIL = 'eshunburge@gmail.com';
   const CONTACT_ENDPOINT = CONTACT_EMAIL ? 'https://formsubmit.co/ajax/' + CONTACT_EMAIL : '';
   const form = $('.form'); form && form.addEventListener('submit', async e => {
     e.preventDefault(); const st = $('.form__status', form);
     if (!form.name.value.trim() || !/^\S+@\S+\.\S+$/.test(form.email.value) || !form.msg.value.trim()) { st.textContent = 'Please add your name, a valid email and a short message.'; return; }
-    if (!CONTACT_ENDPOINT) { st.textContent = 'Thanks! The form is not connected to an inbox yet, so please reach out through Instagram or GitHub for now.'; return; }
-    try { const r = await fetch(CONTACT_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: (() => { const d = new FormData(form); d.append('_subject', 'New Tesh Technology inquiry'); d.append('_template', 'table'); d.append('_captcha', 'false'); return d; })() }); st.textContent = r.ok ? 'Sent. We will reply within 48 hours.' : 'Something went wrong. Please try again.'; if (r.ok) form.reset(); }
-    catch (err) { st.textContent = 'Something went wrong. Please try again.'; } });
+    if (!CONTACT_ENDPOINT) { st.textContent = 'Something went wrong. Please message us on Instagram instead.'; return; }
+    try { const r = await fetch(CONTACT_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: (() => { const d = new FormData(form); d.append('_subject', 'New Tesh Technology inquiry'); d.append('_template', 'table'); d.append('_captcha', 'false'); return d; })() }); st.textContent = r.ok ? 'Sent. We will reply within 48 hours.' : 'Something went wrong. Please try again, or message us on Instagram.'; if (r.ok) form.reset(); }
+    catch (err) { st.textContent = 'Something went wrong. Please try again, or message us on Instagram.'; } });
   $$('.polaroid[data-src]').forEach(p => { const img = new Image(); img.onload = () => { $('.polaroid__img', p).innerHTML = ''; $('.polaroid__img', p).appendChild(img); }; img.alt = 'Eshun Burge, founder'; img.src = p.dataset.src; });
   if (!reduce) {
     $$('.stage[data-d]').forEach(s => gsap.to(s, { y: -40 * s.dataset.d, ease: 'none', scrollTrigger: { trigger: s, scrub: 1, start: 'top bottom', end: 'bottom top' } }));
@@ -337,7 +338,7 @@
       const T = [0, .15, .35, .55, .75, .9]; let cur = -1, shown = -1, target = 0, run = false, outT = null;
       const ok = i => imgs[i] && imgs[i].complete && imgs[i].naturalWidth;
       const pick = i => { while (i > 0 && !ok(i)) i--; return ok(i) ? i : -1; };
-      const put = (im, a) => { const cw = cv.width, ch = cv.height, portrait = ch > cw * 1.1; const wide = !portrait && cw / ch > 1.4, s = (portrait ? cw * 2.05 / im.naturalWidth : Math.max(cw / im.naturalWidth, ch / im.naturalHeight)) * (wide ? 1.3 : 1), w = im.naturalWidth * s, h = im.naturalHeight * s; ctx.globalAlpha = a; ctx.drawImage(im, wide ? 0 : (cw - w) / 2, portrait ? ch * .1 : (ch - h) / 2, w, h); };
+      const put = (im, a) => { const cw = cv.width, ch = cv.height, portrait = ch > cw * 1.1; const wide = !portrait && cw / ch > 1.4, s = (portrait ? cw * 2.05 / im.naturalWidth : Math.max(cw / im.naturalWidth, ch / im.naturalHeight)) * (wide ? 1.2 : 1), w = im.naturalWidth * s, h = im.naturalHeight * s; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.globalAlpha = a; ctx.drawImage(im, wide ? 0 : (cw - w) / 2, portrait ? ch * .1 : (ch - h) / 2, w, h); };
       const draw = () => {
         const i = pick(Math.floor(shown)); if (i < 0) return;
         const f = shown - Math.floor(shown), j = Math.min(N - 1, Math.floor(shown) + 1);
@@ -346,9 +347,9 @@
       };
       const tick = () => { const d = target - shown; if (Math.abs(d) < .02) { shown = target; run = false; draw(); return; } shown += d * .16; draw(); requestAnimationFrame(tick); };
       const go = () => { if (!run) { run = true; requestAnimationFrame(tick); } };
-      const sizeC = () => { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); draw(); };
+      const sizeC = () => { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); draw(); };
       const order = [0]; for (let i = 24; i < N; i += 24) order.push(i); for (let i = 0; i < N; i++) if (!order.includes(i)) order.push(i);
-      order.forEach(i => { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (shown < 0) shown = 0; draw(); }; im.src = 'img/seq/s' + String(i).padStart(3, '0') + '.webp'; imgs[i] = im; });
+      order.forEach(i => { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (shown < 0) shown = 0; draw(); }; im.src = (innerWidth >= 900 ? 'img/seqhd/s' : 'img/seqm/s') + String(i).padStart(3, '0') + '.webp'; imgs[i] = im; });
       const setChap = i => {
         if (i === cur) return; const prev = chaps[cur];
         if (prev) { prev.classList.remove('on'); prev.classList.add('out'); clearTimeout(outT); outT = setTimeout(() => chaps.forEach(c => c.classList.remove('out')), 750); }
